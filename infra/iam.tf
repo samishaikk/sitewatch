@@ -1,3 +1,4 @@
+# the role the Lambda runs as
 resource "aws_iam_role" "lambda" {
   name = "sitewatch-lambda"
 
@@ -29,5 +30,33 @@ resource "aws_iam_role_policy" "lambda" {
         Resource = "${aws_cloudwatch_log_group.lambda.arn}:*"
       }
     ]
+  })
+}
+
+# the role EventBridge Scheduler uses to start the Lambda
+resource "aws_iam_role" "scheduler" {
+  name = "sitewatch-scheduler"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "scheduler.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "scheduler" {
+  name = "sitewatch-scheduler"
+  role = aws_iam_role.scheduler.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "lambda:InvokeFunction"
+      Resource = aws_lambda_function.monitor.arn
+    }]
   })
 }

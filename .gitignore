@@ -3,8 +3,10 @@ __pycache__/
 .pytest_cache/
 .env
 *.zip
+response.json
 
 infra/.terraform/
+infra/build/
 *.tfstate
 *.tfstate.*
 *.tfvars
